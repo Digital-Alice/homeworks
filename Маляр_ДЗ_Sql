@@ -1,0 +1,122 @@
+# программа получилась достаточно объемная, 
+# поэтому все комментировать было бы тяжеловато, 
+# но скажу что в сути своей для работы я брала ту структуру, которая приведена в методичке по sql
+
+import sqlite3
+con = sqlite3.connect("books.db")
+cur = con.cursor()
+#  задание 1
+query_1 = """
+CREATE TABLE IF NOT EXISTS Authors (
+    id INTEGER PRIMARY KEY,
+    First_Name VARCHAR(50) NOT NULL,
+    Last_Name VARCHAR(50) NOT NULL,
+    Birth_Year INT NULL,
+    Death_Year INT NULL,
+    Bio TEXT
+);
+"""
+query_2 = """
+CREATE TABLE IF NOT EXISTS `Books`(
+`id` BIGINT PRIMARY KEY,
+`title` VARCHAR(255) NOT NULL,
+`Published_date` INT NULL,
+`author_id` BIGINT NULL,
+  FOREIGN KEY (author_id) REFERENCES Authors(id)
+);
+"""
+
+cur.execute(query_1)
+cur.execute(query_2)
+
+authors = [
+    (1, "Фёдор", "Достоевский", 1821, 1881, "Русский писатель, автор психологических и философских романов."),
+    (2, "Альбер", "Камю", 1913, 1960, "Французский писатель и философ, исследовавший проблему абсурда."),
+    (3, "Франц", "Кафка", 1883, 1924, "Немецкоязычный писатель, известный произведениями об отчуждении человека."),
+    (4, "Жан-Поль", "Сартр", 1905, 1980, "Французский философ и писатель, представитель экзистенциализма."),
+    (5, "Мишель", "Фуко", 1926, 1984, "Французский философ, исследовавший власть, знание и социальные институты.")
+]
+
+books = [
+    (1, "Преступление и наказание", 1866, 1),
+    (2, "Идиот", 1869, 1),
+    (3, "Братья Карамазовы", 1880, 1),
+    (4, "Посторонний", 1942, 2),
+    (5, "Чума", 1947, 2),
+    (6, "Миф о Сизифе", 1942, 2),
+    (7, "Превращение", 1915, 3),
+    (8, "Процесс", 1925, 3),
+    (9, "Замок", 1926, 3),
+    (10, "Тошнота", 1938, 4),
+    (11, "Слова", 1964, 4),
+    (12, "Надзирать и наказывать", 1975, 5),
+]
+cur.executemany(
+    "INSERT OR IGNORE INTO Authors VALUES(?, ?, ?, ?, ?, ?);",
+    authors)
+cur.executemany(
+    "INSERT OR IGNORE INTO Books VALUES(?, ?, ?, ?);",
+    books)
+con.commit()
+
+# задание 2
+
+def show_books():
+    result_books = cur.execute('''
+    SELECT * FROM Books;
+    ''')
+    for result in result_books:
+        print(result)
+
+def show_authors():
+    result_authors = cur.execute('''
+    SELECT * FROM Authors;
+    ''')
+    for result in result_authors:
+        print(result)
+        
+# задание 3
+
+def add_book():
+    id = int(input("введите ID книги: "))
+    title = input("введите название книги: ")
+    published_date = int(input("введите год публикации: "))
+    author_id = int(input("введите ID автора: "))
+    
+    cur.execute("""
+    INSERT INTO Books VALUES (?, ?, ?, ?);
+    """, (id, title, published_date, author_id))
+    
+    con.commit()
+
+def add_author():
+    id = int(input("введите ID автора: "))
+    first_name = input("введите имя автора: ")
+    last_name = input("введите фамилию автора: ")
+    birth_year = int(input("введите год рождения: "))
+    death_year = int(input("введите год смерти: "))
+    bio = input("введите биографию автора: ")
+
+    cur.execute("""
+    INSERT INTO Authors VALUES (?, ?, ?, ?, ?, ?);
+    """, (id, first_name, last_name, birth_year, death_year, bio))
+
+    con.commit()
+
+# задание 4
+
+main_menu={1: 'Отобразить данные об авторах', 2: 'Отобразить данные о книгах', 3: 'Добавить нового автора', 4: 'Добавить новую книгу'}
+while True:
+    print('Меню программы', main_menu)
+    answer = int(input('Введите соответствующее число (1-4): '))
+    if answer == 1:
+        show_authors()
+    elif answer == 2:
+        show_books()
+    elif answer == 3:
+        add_author()
+    elif answer == 4:
+        add_book()
+        show_books()
+    else:
+        print('Введено неверное значение...')
